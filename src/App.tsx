@@ -14,6 +14,7 @@ import RegisterPage from './views/auth/RegisterPage'
 import DashboardPage from './views/home/DashboardPage'
 import WorkspacePage from './views/home/WorkspacePage'
 import ProtectedRoute from './routers/ProtectedRoute'
+import JobsPage from './views/job/JobPage'
 
 function App() {
   return (
@@ -36,8 +37,9 @@ function App() {
                 path="/dashboard"
                 element={<DashboardPage />}
               />
+              <Route path="/jobs" element={<JobsPage />} />
 
-              <Route path="/jobs" element={<WorkspacePage />} />
+              {/* <Route path="/jobs" element={<WorkspacePage />} /> */}
               <Route path="/candidates" element={<WorkspacePage />} />
               <Route path="/applications" element={<WorkspacePage />} />
             </Route>

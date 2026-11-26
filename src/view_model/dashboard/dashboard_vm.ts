@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { DashboardState } from "./dashboardState";
 import { dashboardRepository } from "../../repositories/dashboard_repository";
 
-export function useDashboardHook() {
+export function useDashboardVm() {
     const [state, setState] = useState<DashboardState>(
         {
             viewMessage: '',
@@ -34,8 +34,6 @@ export function useDashboardHook() {
         }
 
     }
-
-
 
 
     return { state, getDashboard }

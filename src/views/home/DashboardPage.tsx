@@ -7,8 +7,8 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { RecentApplications } from '../../components/layout/RecentApplications'
-import { useDashboardHook } from '../../view_model/dashboard/dashboard_hook'
- 
+import { useDashboardVm } from '../../view_model/dashboard/dashboard_vm'
+
 
 const statsConfig = [
   {
@@ -35,26 +35,9 @@ const statsConfig = [
 
 
 export default function DashboardPage() {
-  // const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
-  // const [loading, setLoading] = useState(true)
-  // const [error, setError] = useState('')
 
-  const {state, getDashboard} = useDashboardHook()
+  const { state, getDashboard } = useDashboardVm()
 
-  // async function loadDashboard() {
-  //   setLoading(true)
-  //   setError('')
-
-  //   try {
-  //     const data = await DashboardService.getDashboard()
-  //     if(data.ok_status)
-  //     setDashboard(data.data)
-  //   } catch {
-  //     setError('Unable to load dashboard data. Please try again.')
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
 
   const loading = state.viewState === 'busy'
   const error = state.viewState === 'error'

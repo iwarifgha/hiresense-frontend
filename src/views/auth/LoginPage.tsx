@@ -1,7 +1,7 @@
 import { type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
-import { useAuthViewModel } from '../../view_model/auth/auth_hook'
+import { useAuthViewModel } from '../../view_model/auth/auth_vm'
  
 export default function LoginPage() {
   const navigate = useNavigate()

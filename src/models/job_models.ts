@@ -1,0 +1,36 @@
+/** Known statuses. Extend with any other values your API supports. */
+
+import type { RequestStatus } from "../core/const/types";
+
+/** Free-form key/value map (the `additionalProp1: {}` shape). */
+// export type Requirements = Record<string, unknown>;
+
+export interface Requirements {
+    skills: string[]
+    minimum_experience: number
+    education: string
+}
+
+export interface JobCreateRequest {
+    title: string;
+    description: string;
+    requirements: Requirements;
+    status: RequestStatus;
+}
+
+export interface JobResponse {
+    id: string;          // UUID
+    title: string;
+    description: string;
+    requirements: Requirements;
+    status: string;      // typed as string in your sample; narrow to RequestStatus if the backend guarantees it
+    created_by: string;  // UUID of the creator
+    created_at: string;  // ISO 8601 timestamp, e.g. "2026-11-25T13:01:51.064Z"
+}
+
+export interface UpdateJobRequest {
+    title?: string
+    description?: string
+    requirements?: Requirements
+    status?: string
+}
