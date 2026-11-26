@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { JobState } from './job_state'
-import type { JobCreateRequest, UpdateJobRequest } from '../../models/job_models'
+import type { JobCreateRequest, JobResponse, UpdateJobRequest } from '../../models/job_models'
 import { jobRepository } from '../../repositories/job_repository'
 
 const initialRequirements = {
@@ -9,17 +9,38 @@ const initialRequirements = {
     education: '',
 }
 
-export function useJobViewModel() {
-    const [state, setState] = useState<JobState>({
-        viewState: 'none',
-        viewMessage: '',
-        jobs: [],
-        selectedJob: null,
-        title: '',
-        description: '',
-        requirements: initialRequirements,
-        status: 'open',
-    })
+// job_vm.ts
+function formFromJob(job?: JobResponse): JobState {
+  return {
+    title: job?.title ?? '',
+    description: job?.description ?? '',
+    skills: job?.requirements?.skills?.join(', ') ?? '',
+    experience: job ? String(job.requirements.minimum_experience) : '',
+    education: job?.requirements?.education ?? '',
+    viewState: 'none',
+    viewMessage: '',
+    status: job?.status ?? 'open',
+    jobs: [],
+    selectedJob: null
+  }
+}
+
+// {
+//     viewState: 'none',
+//     viewMessage: '',
+//     jobs: [],
+//     selectedJob: null,
+//     title: '',
+//     description: '',
+//     requirements: initialRequirements,
+//     status: 'open',
+//     skills: '',
+//     education: '',
+//     experience: 0
+// }
+
+export function useJobViewModel(job?: JobResponse) {
+    const [state, setState] = useState<JobState>(()=>formFromJob(job))
 
     function setTitle(title: string) {
         setState((current) => ({ ...current, title }))
@@ -29,13 +50,34 @@ export function useJobViewModel() {
         setState((current) => ({ ...current, description }))
     }
 
-    function setRequirements(requirements: JobState['requirements']) {
-        setState((current) => ({ ...current, requirements }))
-    }
-
     function setStatus(status: JobState['status']) {
         setState((current) => ({ ...current, status }))
     }
+
+    function setSkills(skill: string){
+        setState((current)=>({...current, skills: skill}))
+    }
+
+    function setExperience(exp: string){
+        setState((current)=>({...current, experience: exp }))
+    }
+
+    function setEducation(education: string){
+        setState((current)=>({...current, education }))
+    }
+
+    // function setForm(job: JobResponse){
+    //     setState((current) => ({
+    //         ...current,
+    //         title: job.title,
+    //         description: job.description,
+    //         skills: job.requirements.skills.join(', '),
+    //         experience: job.requirements.minimum_experience,
+    //         education: job.requirements.education,
+    //         status: job.status,
+
+    //     }))
+    // }
 
     function resetForm() {
         setState((current) => ({
@@ -46,6 +88,7 @@ export function useJobViewModel() {
             status: 'open',
         }))
     }
+
 
     async function getJobs(skip = 0, limit = 20): Promise<boolean> {
         setState((current) => ({ ...current, viewState: 'busy', viewMessage: '' }))
@@ -97,15 +140,8 @@ export function useJobViewModel() {
         return true
     }
 
-    async function createJob(): Promise<boolean> {
+    async function createJob(data: JobCreateRequest): Promise<boolean> {
         setState((current) => ({ ...current, viewState: 'busy', viewMessage: '' }))
-
-        const data: JobCreateRequest = {
-            title: state.title,
-            description: state.description,
-            requirements: state.requirements,
-            status: state.status,
-        }
         const result = await jobRepository.createJob(data)
 
         if (result.ok_status === false) {
@@ -178,8 +214,11 @@ export function useJobViewModel() {
         state,
         setTitle,
         setDescription,
-        setRequirements,
         setStatus,
+        setEducation,
+        setSkills,
+        setExperience,
+        // setForm,
         resetForm,
         getJobs,
         getJob,

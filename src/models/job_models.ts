@@ -23,7 +23,7 @@ export interface JobResponse {
     title: string;
     description: string;
     requirements: Requirements;
-    status: string;      // typed as string in your sample; narrow to RequestStatus if the backend guarantees it
+    status: RequestStatus;      // typed as string in your sample; narrow to RequestStatus if the backend guarantees it
     created_by: string;  // UUID of the creator
     created_at: string;  // ISO 8601 timestamp, e.g. "2026-11-25T13:01:51.064Z"
 }

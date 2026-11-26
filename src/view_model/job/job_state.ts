@@ -8,6 +8,9 @@ export interface JobState {
     selectedJob: JobResponse | null
     title: string
     description: string
-    requirements: Requirements
+    // requirements: Requirements
     status: RequestStatus
+    skills: string
+    experience: string
+    education: string
 }

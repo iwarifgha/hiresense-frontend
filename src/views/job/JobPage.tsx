@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
     Plus,
     BriefcaseBusiness,
@@ -7,7 +7,7 @@ import {
     RefreshCw,
 } from 'lucide-react'
 import { useJobViewModel } from '../../view_model/job/job_vm'
-import { Navigate } from 'react-router-dom'
+import {  useNavigate } from 'react-router-dom'
 import type { JobResponse } from '../../models/job_models'
 
 // import { jobService } from '../services/job.service'
@@ -36,57 +36,15 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function JobsPage() {
     const { state, getJobs, closeJob } = useJobViewModel()
-    //   const [jobs, setJobs] = useState<Job[]>([])
-    //   const [loading, setLoading] = useState(true)
-    //   const [error, setError] = useState('')
-
-    //   const [showForm, setShowForm] = useState(false)
-    //   const [editingJob, setEditingJob] = useState<Job | null>(null)
-
-    //   async function loadJobs() {
-    //     setLoading(true)
-    //     setError('')
-
-    //     try {
-    //       const data = await jobService.getJobs()
-    //       setJobs(data)
-    //     } catch {
-    //       setError('Unable to load jobs. Please try again.')
-    //     } finally {
-    //       setLoading(false)
-    //     }
-    //   }
-
+    const navigate = useNavigate()
     const loading = state.viewState === 'busy';
     const error = state.viewState === 'error'
 
     useEffect(() => {
         getJobs()
-        // loadJobs()
     }, [])
 
-    //   function openCreateForm() {
-    //     setEditingJob(null)
-    //     setShowForm(true)
-    //   }
 
-    //   function openEditForm(job: Job) {
-    //     setEditingJob(job)
-    //     setShowForm(true)
-    //   }
-
-    //   async function handleSave(data: CreateJobRequest) {
-    //     if (editingJob) {
-    //       await jobService.updateJob(editingJob.id, data)
-    //     } else {
-    //       await jobService.createJob(data)
-    //     }
-
-    //     setShowForm(false)
-    //     setEditingJob(null)
-
-    //     await loadJobs()
-    //   }
 
     async function handleCloseJob(job: JobResponse) {
         const confirmed = window.confirm(
@@ -113,7 +71,7 @@ export default function JobsPage() {
                 </div>
 
                 <button
-                    //   onClick={Navigate('/job_form',)}
+                    onClick={() => navigate('/job_form')}
                     // openCreateForm
                     className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
                 >
@@ -121,24 +79,6 @@ export default function JobsPage() {
                     Create job
                 </button>
             </section>
-
-            {/* Form */}
-            {/* {showForm && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-6 text-lg font-semibold text-slate-900">
-            {editingJob ? 'Edit job' : 'Create a new job'}
-          </h2>
-
-          <JobForm
-            job={editingJob}
-            onSubmit={handleSave}
-            onCancel={() => {
-              setShowForm(false)
-              setEditingJob(null)
-            }}
-          />
-        </section>
-      )} */}
 
             {/* Error */}
             {error && (
@@ -224,7 +164,8 @@ export default function JobsPage() {
 
                                 <div className="flex shrink-0 items-center gap-2">
                                     <button
-                                        // onClick={() => openEditForm(job)}
+                                        onClick={() => navigate("/job_form", { state: { job } })}
+
                                         className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-white"
                                     >
                                         <Pencil size={15} />
