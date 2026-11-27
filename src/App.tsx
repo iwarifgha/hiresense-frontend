@@ -17,6 +17,8 @@ import ProtectedRoute from './routers/ProtectedRoute'
 import JobsPage from './views/job/JobPage'
 import JobForm from './views/job/JobFormPage'
 import CandidatesPage from './views/candidates/CandidatesPage'
+import ApplicationsPage from './views/applications/ApplicationsPage'
+import ApplicationDetailsPage from './views/applications/ApplicationDetailsPage'
 
 function App() {
   return (
@@ -41,8 +43,13 @@ function App() {
               />
               <Route path="/jobs" element={<JobsPage />} />
               <Route path="/job_form" element={<JobForm />} />
-              {/* <Route path="/jobs" element={<WorkspacePage />} /> */}
-              <Route path="/candidates" element={<CandidatesPage />} />              <Route path="/applications" element={<WorkspacePage />} />
+              <Route path="/applications" element={<ApplicationsPage />} />
+              <Route path="/candidates" element={<CandidatesPage />} />
+              <Route
+                path="/applications/:applicationId"
+                element={<ApplicationDetailsPage />}
+              />
+              {/* <Route path="/applications" element={<WorkspacePage />} /> */}
             </Route>
           </Route>
 
