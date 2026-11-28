@@ -1,4 +1,4 @@
-import { useEffect, type SubmitEvent } from 'react'
+import { type SubmitEvent } from 'react'
 
 import type {
     JobResponse,

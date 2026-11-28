@@ -1,5 +1,5 @@
 import type { ViewState, RequestStatus } from '../../core/const/types'
-import type { JobResponse, Requirements } from '../../models/job_models'
+import type { JobResponse } from '../../models/job_models'
 
 export interface JobState {
     viewState: ViewState
