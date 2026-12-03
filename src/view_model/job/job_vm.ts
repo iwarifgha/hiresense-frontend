@@ -25,19 +25,7 @@ function formFromJob(job?: JobResponse): JobState {
   }
 }
 
-// {
-//     viewState: 'none',
-//     viewMessage: '',
-//     jobs: [],
-//     selectedJob: null,
-//     title: '',
-//     description: '',
-//     requirements: initialRequirements,
-//     status: 'open',
-//     skills: '',
-//     education: '',
-//     experience: 0
-// }
+ 
 
 export function useJobViewModel(job?: JobResponse) {
     const [state, setState] = useState<JobState>(()=>formFromJob(job))
