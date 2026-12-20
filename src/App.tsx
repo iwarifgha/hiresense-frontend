@@ -5,8 +5,7 @@ import {
   Routes,
 } from 'react-router-dom'
 
-import AppLayout from './components/layout/Applayout'
-
+ 
 
 import { AuthProvider } from './providers/Auth'
 import LoginPage from './views/auth/LoginPage'
@@ -18,6 +17,7 @@ import JobForm from './views/job/JobFormPage'
 import CandidatesPage from './views/candidates/CandidatesPage'
 import ApplicationsPage from './views/applications/ApplicationsPage'
 import ApplicationDetailsPage from './views/applications/ApplicationDetailsPage'
+import AppLayout from './views/home/Applayout'
 
 function App() {
   return (

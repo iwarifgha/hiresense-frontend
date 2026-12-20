@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="HireSense AI Logo">
+  <!-- Four-pointed AI spark -->
+  <path
+    d="M346 116 Q350 141 372 145 Q350 149 346 174 Q342 149 320 145 Q342 141 346 116 Z"
+    fill="#48149E"
+  />
+
+  <!-- Document frame with folded top-right corner -->
+  <path
+    fill="#48149E"
+    fill-rule="evenodd"
+    d="M163 140 H294 L348 194 V384 H163 V140 Z
+       M178 155 V369 H333 V194 H294 V155 H178 Z"
+  />
+
+  <!-- Folded corner triangle -->
+  <path
+    d="M294 140 L294 194 L348 194 Z"
+    fill="#48149E"
+  />
+
+  <!-- Candidate silhouette (stylized split-tone portrait) -->
+  <!-- Shoulders base -->
+  <path
+    d="M174 344 C194 333 218 326 232 320 L256 344 L280 320 C294 326 318 333 338 344 V372 H174 Z"
+    fill="#48149E"
+  />
+
+  <!-- Head & hair with transparent right-side face highlight cutout -->
+  <path
+    fill="#48149E"
+    fill-rule="evenodd"
+    d="M256 206
+       C230 206 212 225 212 251
+       C205 252 204 268 213 272
+       C217 288 228 298 238 304
+       L234 322
+       L256 344
+       L278 322
+       L274 304
+       C284 298 295 288 299 272
+       C308 268 307 252 300 251
+       C300 225 282 206 256 206 Z
+       M256 236
+       C267 236 276 232 282 226
+       C290 233 293 244 292 256
+       C296 257 297 265 292 267
+       C288 282 278 292 268 298
+       L272 318
+       L256 334
+       L240 318
+       L244 304
+       C248 306 252 307 256 307
+       Z"
+  />
+</svg>
