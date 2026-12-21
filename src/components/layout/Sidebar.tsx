@@ -3,11 +3,11 @@ import {
   LayoutDashboard,
   BriefcaseBusiness,
   FileText,
-  Sparkles,
   LogOut,
 } from 'lucide-react'
 
 import { useAuth } from '../../providers/useAuth'
+import Logo from '../common/Logo'
 
 const navigation = [
   {
@@ -41,8 +41,8 @@ export default function Sidebar() {
     <aside className="flex min-h-screen w-64 flex-col bg-slate-950 px-5 py-6 text-white">
       {/* Brand */}
       <div className="mb-10 flex items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600">
-          <Sparkles size={22} />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5">
+          <Logo className="h-full w-full object-contain" />
         </div>
 
         <div>

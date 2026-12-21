@@ -11,7 +11,20 @@ HireSense is a recruitment platform frontend that connects recruiters and job se
 
 ## Screenshots
 
-Add screenshots here to showcase the recruiter dashboard, job overview and share link, public application form, and application analysis.
+### Dashboard
+![Dashboard](./src/assets/screenshots/dashboard.png)
+
+### Job management
+![Job management](./src/assets/screenshots/job%20management.png)
+
+### Job overview
+![Job overview](./src/assets/screenshots/job%20overview.png)
+
+### Application management
+![Application management](./src/assets/screenshots/application%20mangement.png)
+
+### AI assessment
+![AI assessment](./src/assets/screenshots/ai%20assessment.png)
 
 ## Built with
 
@@ -19,7 +32,7 @@ React, TypeScript, Vite, Tailwind CSS, React Router, Zustand, and Axios.
 
 ## Run locally
 
-You’ll need Node.js/npm and a running HireSense API.
+You’ll need Node.js/npm and a running HireSense API. See the [hiresense-app](https://github.com/iwarifgha/hiresenseai-app) backend project.
 
 1. Install dependencies:
 
