@@ -9,7 +9,7 @@ import {
 import { RecentApplications } from '../../components/layout/RecentApplications'
 import { useDashboardVm } from '../../view_model/dashboard/dashboard_vm'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../providers/Auth'
+import { useAuth } from '../../providers/useAuth'
 
 
 const statsConfig = [
@@ -59,7 +59,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     getDashboard()
-  }, [])
+  }, [getDashboard])
 
   if (loading) {
     return (

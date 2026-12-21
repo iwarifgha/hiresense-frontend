@@ -8,7 +8,7 @@ import {
   LogOut,
 } from 'lucide-react'
 
-import { useAuth } from '../../providers/Auth'
+import { useAuth } from '../../providers/useAuth'
 
 const navigation = [
   {

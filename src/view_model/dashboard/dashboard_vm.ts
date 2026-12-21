@@ -1,40 +1,55 @@
-import { useState } from "react";
-import type { DashboardState } from "./dashboardState";
+import { create } from 'zustand'
 import { dashboardRepository } from "../../repositories/dashboard_repository";
+import type { ViewState } from '../../core/const/types'
+import type { DashboardResponse } from '../../models/dashboard_stats_model'
 
-export function useDashboardVm() {
-    const [state, setState] = useState<DashboardState>(
-        {
-            viewMessage: '',
-            viewState: 'busy',
-            dashboard: null
-        }
-    )
+interface DashboardViewModelState {
+    viewState: ViewState
+    viewMessage: string
+    dashboard: DashboardResponse | null
+}
 
-    async function getDashboard() {
-        setState((current) => ({
-            ...current,
-            viewState: 'busy',
-            viewMessage: '',
+interface DashboardViewModelStore {
+    state: DashboardViewModelState
+    getDashboard: () => Promise<void>
+}
+
+export const useDashboardViewModelStore = create<DashboardViewModelStore>((set) => ({
+    state: {
+        viewMessage: '',
+        viewState: 'busy',
+        dashboard: null,
+    },
+
+    getDashboard: async () => {
+        set(({ state }) => ({
+            state: { ...state, viewState: 'busy', viewMessage: '' },
         }))
-        const result = await dashboardRepository.getData();
+        const result = await dashboardRepository.getData()
 
-        if (result.ok_status === false) {
-            setState({
-                viewState: 'error',
-                viewMessage: result.message,
-                dashboard: null,
+        if (!result.ok_status) {
+            set({
+                state: {
+                    viewState: 'error',
+                    viewMessage: result.message,
+                    dashboard: null,
+                },
             })
-        } else {
-            setState({
+            return
+        }
+
+        set({
+            state: {
                 viewState: 'done',
                 viewMessage: '',
                 dashboard: result.data,
-            })
-        }
+            },
+        })
+    },
+}))
 
-    }
-
-
+export function useDashboardVm() {
+    const state = useDashboardViewModelStore((store) => store.state)
+    const getDashboard = useDashboardViewModelStore((store) => store.getDashboard)
     return { state, getDashboard }
 }

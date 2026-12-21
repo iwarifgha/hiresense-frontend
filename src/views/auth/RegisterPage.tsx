@@ -1,4 +1,4 @@
-import {  type SubmitEvent } from 'react'
+import { useEffect, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { useAuthViewModel } from '../../view_model/auth/auth_vm'
@@ -10,10 +10,14 @@ export default function RegisterPage() {
     setEmail, 
     setPassword, 
     registerUser, 
+    resetForm,
   } = useAuthViewModel()
   
   const loading = state.viewState === 'busy'
 
+  useEffect(() => {
+    resetForm()
+  }, [resetForm])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -1,42 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, UserRound, BrainCircuit, FileText } from 'lucide-react'
-import type { Application, ReviewStatus } from '../../models/application_models'
-import { applicationService } from '../../services/application_service'
-import { getResumeAccessUrl } from '../../services/resume_service'
-
+import type { ReviewStatus } from '../../models/application_models'
+import { useApplicationsViewModel } from '../../view_model/applications/applications_vm'
 
 
 export default function ApplicationDetailsPage() {
     const { applicationId } = useParams()
     const navigate = useNavigate()
-    const [updatingStatus, setUpdatingStatus] = useState(false)
-    const [statusMessage, setStatusMessage] = useState('')
-
-    const [application, setApplication] = useState<Application | null>(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
-
+    const application = useApplicationsViewModel((state) => state.detail)
+    const loading = useApplicationsViewModel((state) => state.detailLoading)
+    const error = useApplicationsViewModel((state) => state.detailError)
+    const updatingStatus = useApplicationsViewModel((state) => state.updatingStatus)
+    const statusMessage = useApplicationsViewModel((state) => state.statusMessage)
+    const loadApplication = useApplicationsViewModel((state) => state.loadApplication)
+    const updateDetailStatus = useApplicationsViewModel((state) => state.updateDetailStatus)
+    const getResumeUrl = useApplicationsViewModel((state) => state.getResumeUrl)
     useEffect(() => {
-        async function loadApplication() {
-            if (!applicationId) return
-
-            try {
-                setLoading(true)
-
-                const data = await applicationService.getApplication(applicationId)
-                setApplication(data)
-            } catch (err: any) {
-                setError(
-                    err.response?.data?.detail || 'Unable to load application details.'
-                )
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        loadApplication()
-    }, [applicationId])
+        if (applicationId) loadApplication(applicationId)
+    }, [applicationId, loadApplication])
 
     if (loading) {
         return <div className="p-8 text-slate-500">Loading application...</div>
@@ -56,34 +38,6 @@ export default function ApplicationDetailsPage() {
         )
     }
 
-    async function handleStatusUpdate(status: ReviewStatus) {
-        if (!application) return
-
-        try {
-            setUpdatingStatus(true)
-            setStatusMessage('')
-            setError('')
-
-            const updated = await applicationService.updateReviewStatus(
-                application.id,
-                { review_status: status }
-            )
-
-            setApplication((current) =>
-                current ? { ...current, ...updated } : current
-            )
-
-            setStatusMessage('Application status updated successfully.')
-        } catch (err: any) {
-            setError(
-                err.response?.data?.detail ||
-                'Unable to update application status.'
-            )
-        } finally {
-            setUpdatingStatus(false)
-        }
-    }
-
     const handleViewCV = async () => {
         try {
             if (!candidate?.resume?.id) {
@@ -91,7 +45,7 @@ export default function ApplicationDetailsPage() {
                 return;
             }
 
-            const { url } = await getResumeAccessUrl(candidate.resume.id);
+            const url = await getResumeUrl(candidate.resume.id)
 
             window.open(url, "_blank", "noopener,noreferrer");
         } catch (error) {
@@ -101,7 +55,12 @@ export default function ApplicationDetailsPage() {
     };
 
     const candidate = application.candidate
-    const analysis = application.ai_analysis as Record<string, any> | null
+    const analysis = application.ai_analysis as {
+        experience_analysis?: string
+        education_analysis?: string
+        strengths?: string[]
+        concerns?: string[]
+    }
 
     return (
         <div className="space-y-6">
@@ -157,7 +116,7 @@ export default function ApplicationDetailsPage() {
                             value={application.review_status}
                             disabled={updatingStatus}
                             onChange={(e) =>
-                                handleStatusUpdate(e.target.value as ReviewStatus)
+                                updateDetailStatus(e.target.value as ReviewStatus)
                             }
                             className="mt-2 w-full rounded-lg border border-slate-300 p-2 text-sm capitalize"
                         >

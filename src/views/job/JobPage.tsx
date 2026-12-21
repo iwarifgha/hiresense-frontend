@@ -42,7 +42,7 @@ export default function JobsPage() {
 
     useEffect(() => {
         getJobs()
-    }, [])
+    }, [getJobs])
 
 
 

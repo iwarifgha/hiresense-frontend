@@ -1,17 +1,19 @@
-import { type SubmitEvent } from 'react'
+import { useEffect, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { useAuthViewModel } from '../../view_model/auth/auth_vm'
  
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { state, setEmail, setPassword, loginUser } = useAuthViewModel()
+  const { state, setEmail, setPassword, loginUser, resetForm } = useAuthViewModel()
   const loading = state.viewState === 'busy'
 
+  useEffect(() => {
+    resetForm()
+  }, [resetForm])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    console.log('tapped')
     const result = await loginUser();
     if (result) {
       navigate('/dashboard', { replace: true })

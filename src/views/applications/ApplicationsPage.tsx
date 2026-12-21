@@ -1,15 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BriefcaseBusiness, BrainCircuit, Users } from 'lucide-react'
-import type { ReviewStatus, Application, MatchAnalysis } from '../../models/application_models'
-import type { Candidate } from '../../models/candidate_model'
-import { applicationService } from '../../services/application_service'
-import { candidateService } from '../../services/candidate_service'
-import { jobService } from '../../services/job_services'
-import type { JobResponse } from '../../models/job_models'
-
-
-
+import type { ReviewStatus } from '../../models/application_models'
+import { useApplicationsViewModel } from '../../view_model/applications/applications_vm'
 
 const reviewStatuses: ReviewStatus[] = [
   'pending',
@@ -21,171 +14,35 @@ const reviewStatuses: ReviewStatus[] = [
 
 export default function ApplicationsPage() {
   const navigate = useNavigate()
-  const [jobs, setJobs] = useState<JobResponse[]>([])
-  const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [applications, setApplications] = useState<Application[]>([])
+  const jobs = useApplicationsViewModel((state) => state.jobs)
+  const candidates = useApplicationsViewModel((state) => state.candidates)
+  const applications = useApplicationsViewModel((state) => state.applications)
+  const selectedJob = useApplicationsViewModel((state) => state.selectedJob)
+  const selectedCandidate = useApplicationsViewModel((state) => state.selectedCandidate)
+  const latestMatch = useApplicationsViewModel((state) => state.latestMatch)
+  const loading = useApplicationsViewModel((state) => state.loading)
+  const matching = useApplicationsViewModel((state) => state.matching)
+  const error = useApplicationsViewModel((state) => state.error)
+  const searchQuery = useApplicationsViewModel((state) => state.searchQuery)
+  const statusFilter = useApplicationsViewModel((state) => state.statusFilter)
+  const minimumScore = useApplicationsViewModel((state) => state.minimumScore)
+  const filtering = useApplicationsViewModel((state) => state.filtering)
+  const loadOptions = useApplicationsViewModel((state) => state.loadOptions)
+  const setSelectedJob = useApplicationsViewModel((state) => state.setSelectedJob)
+  const setSelectedCandidate = useApplicationsViewModel((state) => state.setSelectedCandidate)
+  const setSearchQuery = useApplicationsViewModel((state) => state.setSearchQuery)
+  const setStatusFilter = useApplicationsViewModel((state) => state.setStatusFilter)
+  const setMinimumScore = useApplicationsViewModel((state) => state.setMinimumScore)
+  const runMatch = useApplicationsViewModel((state) => state.runMatch)
+  const updateApplicationStatus = useApplicationsViewModel((state) => state.updateApplicationStatus)
+  const applyFilters = useApplicationsViewModel((state) => state.applyFilters)
 
-  const [selectedJob, setSelectedJob] = useState('')
-  const [selectedCandidate, setSelectedCandidate] = useState('')
-
-  const [latestMatch, setLatestMatch] = useState<MatchAnalysis | null>(null)
-
-  const [loading, setLoading] = useState(true)
-  const [matching, setMatching] = useState(false)
-  const [error, setError] = useState('')
-
-  // filter and search states
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const [minimumScore, setMinimumScore] = useState('')
-  const [filtering, setFiltering] = useState(false)
-
-  // Load jobs and candidates when the page opens.
   useEffect(() => {
-    async function loadData() {
-      try {
-        setLoading(true)
-        setError('')
-
-        const [jobsData, candidatesData] = await Promise.all([
-          jobService.testgetJobs(0, 100),
-          candidateService.getCandidates(0, 100),
-        ])
-
-        setJobs(jobsData)
-        setCandidates(candidatesData)
-      } catch (err: any) {
-        setError(
-          err.response?.data?.detail || 'Unable to load jobs and candidates.'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadData()
-  }, [])
-
-  // Load applications whenever the selected job changes.
-  useEffect(() => {
-    if (!selectedJob) {
-      setApplications([])
-      return
-    }
-
-    async function loadApplications() {
-      try {
-        setError('')
-
-        const data = await applicationService.getJobApplications(
-          selectedJob,
-          { skip: 0, limit: 100 }
-        )
-
-        setApplications(data)
-      } catch (err: any) {
-        setError(
-          err.response?.data?.detail || 'Unable to load applications.'
-        )
-      }
-    }
-
-    loadApplications()
-  }, [selectedJob])
-
-  // Run AI matching.
-  async function handleMatch() {
-    if (!selectedJob || !selectedCandidate) {
-      setError('Please select a job and a candidate.')
-      return
-    }
-
-    try {
-      setMatching(true)
-      setError('')
-      setLatestMatch(null)
-
-      const result = await applicationService.runMatch(
-        selectedJob,
-        selectedCandidate
-      )
-
-      setLatestMatch(result)
-
-      // Refresh the saved applications after matching.
-      const updatedApplications =
-        await applicationService.getJobApplications(
-          selectedJob,
-          { skip: 0, limit: 100 }
-        )
-
-      setApplications(updatedApplications)
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail ||
-        'AI matching failed. Check that the candidate has a successfully processed CV.'
-      )
-    } finally {
-      setMatching(false)
-    }
-  }
-
-  // Update an application's review status.
-  async function handleStatusChange(
-    applicationId: string,
-    status: ReviewStatus
-  ) {
-    try {
-      await applicationService.updateReviewStatus(applicationId, {
-        review_status: status,
-      })
-
-      setApplications((current) =>
-        current.map((application) =>
-          application.id === applicationId
-            ? { ...application, review_status: status }
-            : application
-        )
-      )
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Unable to update application status.'
-      )
-    }
-  }
+    loadOptions()
+  }, [loadOptions])
 
   if (loading) {
     return <div className="p-8 text-slate-500">Loading applications...</div>
-  }
-
-  async function handleApplyFilters() {
-    if (!selectedJob) return
-
-    try {
-      setFiltering(true)
-      setError('')
-
-      const data = await applicationService.getJobApplications(
-        selectedJob,
-        {
-          skip: 0,
-          limit: 100,
-          q: searchQuery.trim() || undefined,
-          review_status: statusFilter || undefined,
-          min_score: minimumScore
-            ? Number(minimumScore)
-            : undefined,
-        }
-      )
-
-      setApplications(data)
-    } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Unable to filter applications.'
-      )
-    } finally {
-      setFiltering(false)
-    }
   }
 
   return (
@@ -230,10 +87,7 @@ export default function ApplicationsPage() {
 
             <select
               value={selectedJob}
-              onChange={(e) => {
-                setSelectedJob(e.target.value)
-                setLatestMatch(null)
-              }}
+              onChange={(e) => setSelectedJob(e.target.value)}
               className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-purple-500"
             >
               <option value="">Choose a job</option>
@@ -253,10 +107,7 @@ export default function ApplicationsPage() {
 
             <select
               value={selectedCandidate}
-              onChange={(e) => {
-                setSelectedCandidate(e.target.value)
-                setLatestMatch(null)
-              }}
+              onChange={(e) => setSelectedCandidate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-purple-500"
             >
               <option value="">Choose a candidate</option>
@@ -271,7 +122,7 @@ export default function ApplicationsPage() {
         </div>
 
         <button
-          onClick={handleMatch}
+          onClick={runMatch}
           disabled={!selectedJob || !selectedCandidate || matching}
           className="mt-5 flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-3 text-sm font-medium text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -418,7 +269,7 @@ export default function ApplicationsPage() {
             />
 
             <button
-              onClick={handleApplyFilters}
+              onClick={applyFilters}
               disabled={filtering}
               className="rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
             >
@@ -470,7 +321,7 @@ export default function ApplicationsPage() {
                     <select
                       value={application.review_status}
                       onChange={(e) =>
-                        handleStatusChange(
+                        updateApplicationStatus(
                           application.id,
                           e.target.value as ReviewStatus
                         )

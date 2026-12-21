@@ -7,10 +7,8 @@ import {
   XCircle,
 } from 'lucide-react'
 import type { Candidate, CreateCandidateRequest } from '../../models/candidate_model'
-import { candidateService } from '../../services/candidate_service'
 import CandidateForm from './CandidateFormPage'
-
- 
+import { useCandidatesViewModel } from '../../view_model/candidates/candidates_vm'
 
  
 function CandidateCard({
@@ -116,85 +114,30 @@ function CandidateCard({
 }
 
 export default function CandidatesPage() {
-  const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-
   const [showForm, setShowForm] = useState(false)
-  const [uploadingCandidateId, setUploadingCandidateId] = useState<
-    string | null
-  >(null)
-
-  async function loadCandidates() {
-    setLoading(true)
-    setError('')
-
-    try {
-      const data = await candidateService.getCandidates()
-      setCandidates(data)
-    } catch {
-      setError('Unable to load candidates. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const candidates = useCandidatesViewModel((state) => state.candidates)
+  const loading = useCandidatesViewModel((state) => state.loading)
+  const error = useCandidatesViewModel((state) => state.error)
+  const notice = useCandidatesViewModel((state) => state.notice)
+  const uploadingCandidateId = useCandidatesViewModel(
+    (state) => state.uploadingCandidateId,
+  )
+  const loadCandidates = useCandidatesViewModel((state) => state.loadCandidates)
+  const createCandidate = useCandidatesViewModel((state) => state.createCandidate)
+  const uploadResume = useCandidatesViewModel((state) => state.uploadResume)
+  const clearError = useCandidatesViewModel((state) => state.clearError)
+  const clearNotice = useCandidatesViewModel((state) => state.clearNotice)
 
   useEffect(() => {
     loadCandidates()
-  }, [])
+  }, [loadCandidates])
 
   async function handleCreate(data: CreateCandidateRequest) {
-    await candidateService.createCandidate(data)
-
-    setShowForm(false)
-    setNotice('Candidate created successfully.')
-
-    await loadCandidates()
+    if (await createCandidate(data)) setShowForm(false)
   }
 
-  async function handleUpload(candidate: Candidate, file: File) {
-    setError('')
-    setNotice('')
-
-    const allowedTypes = [
-      'application/pdf',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ]
-
-    const extension = file.name.split('.').pop()?.toLowerCase()
-    const validExtension = ['pdf', 'docx'].includes(extension ?? '')
-
-    if (!validExtension || !allowedTypes.includes(file.type)) {
-      setError('Please select a valid PDF or DOCX file.')
-      return
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError('The CV must not exceed 5 MB.')
-      return
-    }
-
-    setUploadingCandidateId(candidate.id)
-
-    try {
-      const resume = await candidateService.uploadResume(
-        candidate.id,
-        file,
-      )
-
-      setNotice(
-        `CV uploaded. AI extraction status: ${resume.ai_extraction_status}.`,
-      )
-
-      await loadCandidates()
-    } catch {
-      setError(
-        `Unable to upload the CV for ${candidate.full_name}. Please try again.`,
-      )
-    } finally {
-      setUploadingCandidateId(null)
-    }
+  function handleUpload(candidate: Candidate, file: File) {
+    void uploadResume(candidate, file)
   }
 
   return (
@@ -225,7 +168,7 @@ export default function CandidatesPage() {
         <div className="flex items-center justify-between rounded-lg bg-red-50 p-4 text-sm text-red-600">
           {error}
 
-          <button onClick={() => setError('')}>
+          <button onClick={clearError}>
             <XCircle size={18} />
           </button>
         </div>
@@ -235,7 +178,7 @@ export default function CandidatesPage() {
         <div className="flex items-center justify-between rounded-lg bg-green-50 p-4 text-sm text-green-700">
           {notice}
 
-          <button onClick={() => setNotice('')}>
+          <button onClick={clearNotice}>
             <XCircle size={18} />
           </button>
         </div>
