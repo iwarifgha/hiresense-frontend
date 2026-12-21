@@ -4,12 +4,22 @@ import { Bell, ChevronDown } from 'lucide-react'
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Overview',
   '/jobs': 'Jobs',
+  '/job_form': 'Job form',
   '/applications': 'Applications',
 }
 
 export default function Topbar() {
   const location = useLocation()
-  const title = pageTitles[location.pathname] ?? 'HireSense'
+  const path = location.pathname
+  const title =
+    pageTitles[path] ??
+    (path.endsWith('/apply')
+      ? 'Apply for job'
+      : path.endsWith('/application-success')
+        ? 'Application result'
+        : /^\/jobs\/[^/]+$/.test(path)
+          ? 'Job overview'
+          : 'HireSense')
 
   return (
     <header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-8">

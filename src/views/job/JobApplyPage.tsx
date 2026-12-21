@@ -85,21 +85,21 @@ export default function JobApplyPage() {
   }
 
   if (loadingJob) {
-    return <main className="mx-auto max-w-2xl p-8 text-slate-500">Loading application form...</main>
+    return <div className="mx-auto max-w-2xl p-8 text-slate-500">Loading application form...</div>
   }
 
   if (!job) {
     return (
-      <main className="mx-auto max-w-2xl p-8">
+      <div className="mx-auto max-w-2xl p-8">
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700">
           {error || 'This job could not be found.'}
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-6 sm:p-10">
+    <div className="mx-auto max-w-2xl space-y-6 p-6 sm:p-10">
       <Link
         to={`/jobs/public/${encodeURIComponent(publicLinkToken)}`}
         className="text-sm font-medium text-violet-700 hover:text-violet-900"
@@ -172,6 +172,6 @@ export default function JobApplyPage() {
           </button>
         </form>
       </section>
-    </main>
+    </div>
   )
 }

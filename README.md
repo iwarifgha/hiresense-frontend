@@ -1,75 +1,50 @@
-# React + TypeScript + Vite
+# HireSense
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+HireSense is a recruitment platform frontend that connects recruiters and job seekers through a public job application workflow. Recruiters can manage openings and review applications, while candidates can apply directly from a shareable job link and receive an AI-generated match analysis.
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Recruiter workspace:** Sign in to view the dashboard, create and manage jobs, and review applications by job.
+- **Shareable job pages:** Each job has a public link. Recruiters can copy it from the job overview and share it with candidates.
+- **Candidate applications:** Job seekers can read the job requirements and apply with their name, email, and a PDF or DOCX CV.
+- **Application analysis:** After applying, candidates see the match score, matching skills, missing requirements, and analysis returned by the API. Recruiters can review applications, update their status, and access submitted CVs.
 
-## React Compiler
+## Screenshots
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Add screenshots here to showcase the recruiter dashboard, job overview and share link, public application form, and application analysis.
 
-## Expanding the ESLint configuration
+## Built with
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+React, TypeScript, Vite, Tailwind CSS, React Router, Zustand, and Axios.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Run locally
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+You’ll need Node.js/npm and a running HireSense API.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Install dependencies:
 
-```
+   ```bash
+   npm install
+   ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+2. Set the API base URL in `.env` (include the `/api/v1` prefix):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+   ```env
+   VITE_API_BASE_URL=http://localhost:8000/api/v1
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+   Replace the host and port if your API runs elsewhere. The API must allow requests from the frontend origin.
 
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+## Useful scripts
+
+```bash
+npm run build   # Type-check and create a production build
+npm run lint    # Run ESLint
+npm run preview # Preview the production build locally
 ```

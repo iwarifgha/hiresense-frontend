@@ -223,3 +223,4 @@ export function useJobViewModel(job?: JobResponse) {
 }
 
 export const useJobVm = useJobViewModel
+// http://localhost:5173/jobs/public/a3121c7aef8146419ab6dfd6fa6df139

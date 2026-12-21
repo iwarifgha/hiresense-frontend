@@ -5,8 +5,6 @@ import {
   Routes,
 } from 'react-router-dom'
 
- 
-
 import { AuthProvider } from './providers/Auth'
 import LoginPage from './views/auth/LoginPage'
 import RegisterPage from './views/auth/RegisterPage'
@@ -17,10 +15,10 @@ import JobForm from './views/job/JobFormPage'
 import ApplicationsPage from './views/applications/ApplicationsPage'
 import ApplicationDetailsPage from './views/applications/ApplicationDetailsPage'
 import AppLayout from './views/home/Applayout'
-import JobSuccessPage from './views/job/JobSuccessPage'
 import PublicJobOverviewPage from './views/job/PublicJobOverviewPage'
 import JobApplyPage from './views/job/JobApplyPage'
 import JobApplicationSuccessPage from './views/job/JobApplicationSuccessPage'
+import JobOverviewPage from './views/job/JobOverviewPage'
 
 function App() {
   return (
@@ -30,20 +28,18 @@ function App() {
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/job-success" element={<JobSuccessPage />} />
           <Route
             path="/jobs/public/:publicLinkToken"
             element={<PublicJobOverviewPage />}
-          />
-          <Route
-            path="/jobs/public/:publicLinkToken/apply"
-            element={<JobApplyPage />}
-          />
-          <Route
-            path="/jobs/public/:publicLinkToken/application-success"
-            element={<JobApplicationSuccessPage />}
-          />
-
+          />       
+            <Route
+              path="/jobs/public/:publicLinkToken/apply"
+              element={<JobApplyPage />}
+            />
+            <Route
+              path="/jobs/public/:publicLinkToken/application-success"
+              element={<JobApplicationSuccessPage />}
+            />      
           {/* Protected recruiter workspace */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
@@ -57,6 +53,7 @@ function App() {
                 element={<DashboardPage />}
               />
               <Route path="/jobs" element={<JobsPage />} />
+              <Route path="/jobs/:jobId" element={<JobOverviewPage />} />
               <Route path="/job_form" element={<JobForm />} />
               <Route path="/applications" element={<ApplicationsPage />} />
               <Route

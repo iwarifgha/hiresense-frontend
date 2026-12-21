@@ -7,7 +7,7 @@ import {
     RefreshCw,
 } from 'lucide-react'
 import { useJobViewModel } from '../../view_model/job/job_vm'
-import {  useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { JobResponse } from '../../models/job_models'
 
 // import { jobService } from '../services/job.service'
@@ -132,9 +132,13 @@ export default function JobsPage() {
                                 key={job.id}
                                 className="flex flex-col justify-between gap-5 p-6 transition hover:bg-slate-50 sm:flex-row sm:items-center"
                             >
-                                <div className="min-w-0">
+                                <Link
+                                    to={`/jobs/${job.id}`}
+                                    state={{ job }}
+                                    className="group min-w-0 flex-1"
+                                >
                                     <div className="flex flex-wrap items-center gap-3">
-                                        <h3 className="font-semibold text-slate-900">
+                                        <h3 className="font-semibold text-slate-900 group-hover:text-violet-700">
                                             {job.title}
                                         </h3>
 
@@ -160,7 +164,7 @@ export default function JobsPage() {
                                         Created{' '}
                                         {new Date(job.created_at).toLocaleDateString()}
                                     </p>
-                                </div>
+                                </Link>
 
                                 <div className="flex shrink-0 items-center gap-2">
                                     <button

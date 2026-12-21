@@ -1,19 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Copy, ExternalLink } from 'lucide-react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import type { JobResponse } from '../../models/job_models'
+import { jobService } from '../../services/job_services'
+import { toFailure } from '../../util/functions'
 
-export default function JobSuccessPage() {
+export default function JobOverviewPage() {
+  const { jobId = '' } = useParams()
   const location = useLocation()
-  const job = (location.state as { job?: JobResponse } | null)?.job
+  const locationJob = (location.state as { job?: JobResponse } | null)?.job
+  const [job, setJob] = useState<JobResponse | null>(
+    locationJob?.id === jobId ? locationJob : null,
+  )
+  const [loadedJobId, setLoadedJobId] = useState(
+    locationJob?.id === jobId ? jobId : '',
+  )
+  const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState('')
+  const loading = loadedJobId !== jobId
 
-  if (!job) return <Navigate to="/jobs" replace />
+  useEffect(() => {
+    let active = true
+    jobService.getJob(jobId)
+      .then((result) => {
+        if (!active) return
+        if (result.ok_status) {
+          setJob(result.data)
+          setError('')
+        } else {
+          setJob(null)
+          setError(result.message)
+        }
+        setLoadedJobId(jobId)
+      })
+      .catch((requestError: unknown) => {
+        if (!active) return
+        setJob(null)
+        setError(toFailure(requestError, 'Unable to load this job.').message)
+        setLoadedJobId(jobId)
+      })
 
-  const publicLink = `${window.location.origin}/jobs/public/${encodeURIComponent(job.public_link_token)}`
+    return () => {
+      active = false
+    }
+  }, [jobId])
 
-  async function copyLink() {
+  async function copyLink(publicLink: string) {
     try {
       await navigator.clipboard.writeText(publicLink)
       setCopied(true)
@@ -24,17 +57,35 @@ export default function JobSuccessPage() {
     }
   }
 
-  return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6 sm:p-10">
-      <section className="rounded-2xl border border-green-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-          <Check size={26} />
-        </div>
-        <p className="text-sm font-semibold text-green-700">Job created</p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">{job.title}</h1>
-        <p className="mt-4 whitespace-pre-wrap text-slate-600">{job.description}</p>
+  if (loading) {
+    return <div className="p-8 text-slate-500">Loading job overview...</div>
+  }
 
-        <div className="mt-6 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
+  if (error || !job) {
+    return (
+      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">
+        {error || 'Job not found.'}
+        <Link to="/jobs" className="mt-4 block text-sm font-semibold underline">
+          Back to jobs
+        </Link>
+      </div>
+    )
+  }
+
+  const publicLink = `${window.location.origin}/jobs/public/${encodeURIComponent(job.public_link_token)}`
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <p className="text-sm font-semibold uppercase tracking-wide text-violet-700">
+          Job overview
+        </p>
+        <h1 className="mt-2 text-3xl font-bold text-slate-900">{job.title}</h1>
+        <p className="mt-4 whitespace-pre-wrap leading-7 text-slate-600">
+          {job.description}
+        </p>
+
+        <div className="mt-8 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
           <div>
             <h2 className="text-sm font-semibold text-slate-800">Required skills</h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -55,6 +106,10 @@ export default function JobSuccessPage() {
               {job.requirements.education || 'Not specified'}
             </p>
           </div>
+          <div>
+            <h2 className="text-sm font-semibold text-slate-800">Status</h2>
+            <p className="mt-2 text-sm capitalize text-slate-600">{job.status}</p>
+          </div>
         </div>
       </section>
 
@@ -72,7 +127,7 @@ export default function JobSuccessPage() {
           />
           <button
             type="button"
-            onClick={copyLink}
+            onClick={() => copyLink(publicLink)}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
           >
             {copied ? <Check size={17} /> : <Copy size={17} />}
@@ -90,6 +145,6 @@ export default function JobSuccessPage() {
           Return to jobs
         </Link>
       </section>
-    </main>
+    </div>
   )
 }

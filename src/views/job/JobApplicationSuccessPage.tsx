@@ -13,7 +13,7 @@ export default function JobApplicationSuccessPage() {
   const match = (location.state as { match?: JobMatchResponse } | null)?.match
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6 sm:p-10">
+    <div className="mx-auto max-w-3xl space-y-6 p-6 sm:p-10">
       <section className="rounded-2xl border border-green-200 bg-white p-8 shadow-sm">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
           <Check size={26} />
@@ -94,6 +94,6 @@ export default function JobApplicationSuccessPage() {
       >
         Return to job
       </Link>
-    </main>
+    </div>
   )
 }

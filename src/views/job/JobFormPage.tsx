@@ -57,7 +57,9 @@ export default function JobForm() {
         }
 
         const createdJob = await createJob(data)
-        if (createdJob) navigate('/job-success', { state: { job: createdJob } })
+        if (createdJob) {
+            navigate(`/jobs/${createdJob.id}`, { state: { job: createdJob } })
+        }
 
     }
     const loading = state.viewState === 'busy'
