@@ -1,10 +1,11 @@
-import { useEffect, type SubmitEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { useAuthViewModel } from '../../view_model/auth/auth_vm'
  
 export default function LoginPage() {
   const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false)
   const { state, setEmail, setPassword, loginUser, resetForm } = useAuthViewModel()
   const loading = state.viewState === 'busy'
 
@@ -59,7 +60,7 @@ export default function LoginPage() {
             </label>
 
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               value={state.password}
               onChange={(event) => setPassword(event.target.value)}
@@ -67,6 +68,16 @@ export default function LoginPage() {
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
             />
           </div>
+
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(event) => setShowPassword(event.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+            />
+            Show password
+          </label>
 
           {state.viewState === 'error' && (
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">

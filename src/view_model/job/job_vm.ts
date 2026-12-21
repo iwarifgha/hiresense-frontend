@@ -40,7 +40,7 @@ interface JobViewModelStore extends JobViewModelState {
     resetForm: () => void
     getJobs: (skip?: number, limit?: number) => Promise<boolean>
     getJob: (jobId: string) => Promise<boolean>
-    createJob: (data: JobCreateRequest) => Promise<boolean>
+    createJob: (data: JobCreateRequest) => Promise<JobResponse | null>
     updateJob: (jobId: string, data: UpdateJobRequest) => Promise<boolean>
     closeJob: (jobId: string) => Promise<boolean>
 }
@@ -116,7 +116,7 @@ export const useJobViewModelStore = create<JobViewModelStore>((set) => ({
                 viewState: 'error',
                 viewMessage: result.message,
             })
-            return false
+            return null
         }
 
         set((current) => ({
@@ -126,7 +126,7 @@ export const useJobViewModelStore = create<JobViewModelStore>((set) => ({
             jobs: [result.data, ...current.jobs],
             ...formFromJob(),
         }))
-        return true
+        return result.data
     },
 
     updateJob: async (jobId, data) => {

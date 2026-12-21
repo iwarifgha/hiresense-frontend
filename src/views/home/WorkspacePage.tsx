@@ -1,7 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import {
   BriefcaseBusiness,
-  Users,
   FileText,
 } from 'lucide-react'
 
@@ -13,11 +12,6 @@ const pageContent: Record<
     title: 'Job Management',
     description: 'Create jobs and manage your recruitment openings.',
     icon: BriefcaseBusiness,
-  },
-  '/candidates': {
-    title: 'Candidate Management',
-    description: 'Upload CVs and manage your candidate database.',
-    icon: Users,
   },
   '/applications': {
     title: 'Application Management',

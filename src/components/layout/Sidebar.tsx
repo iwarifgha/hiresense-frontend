@@ -2,7 +2,6 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   BriefcaseBusiness,
-  Users,
   FileText,
   Sparkles,
   LogOut,
@@ -20,11 +19,6 @@ const navigation = [
     name: 'Jobs',
     path: '/jobs',
     icon: BriefcaseBusiness,
-  },
-  {
-    name: 'Candidates',
-    path: '/candidates',
-    icon: Users,
   },
   {
     name: 'Applications',

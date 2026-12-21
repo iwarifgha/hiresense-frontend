@@ -1,26 +1,19 @@
 import { create } from 'zustand'
 import type {
   Application,
-  MatchAnalysis,
   ReviewStatus,
 } from '../../models/application_models'
-import type { Candidate } from '../../models/candidate_model'
 import type { JobResponse } from '../../models/job_models'
 import { applicationService } from '../../services/application_service'
-import { candidateService } from '../../services/candidate_service'
 import { jobService } from '../../services/job_services'
 import { getResumeAccessUrl } from '../../services/resume_service'
 import { toFailure } from '../../util/functions'
 
 interface ApplicationsViewModel {
   jobs: JobResponse[]
-  candidates: Candidate[]
   applications: Application[]
   selectedJob: string
-  selectedCandidate: string
-  latestMatch: MatchAnalysis | null
   loading: boolean
-  matching: boolean
   error: string
   searchQuery: string
   statusFilter: string
@@ -34,11 +27,9 @@ interface ApplicationsViewModel {
   statusMessage: string
   loadOptions: () => Promise<void>
   setSelectedJob: (jobId: string) => Promise<void>
-  setSelectedCandidate: (candidateId: string) => void
   setSearchQuery: (query: string) => void
   setStatusFilter: (status: string) => void
   setMinimumScore: (score: string) => void
-  runMatch: () => Promise<void>
   updateApplicationStatus: (
     applicationId: string,
     status: ReviewStatus,
@@ -51,13 +42,9 @@ interface ApplicationsViewModel {
 
 export const useApplicationsViewModel = create<ApplicationsViewModel>((set, get) => ({
   jobs: [],
-  candidates: [],
   applications: [],
   selectedJob: '',
-  selectedCandidate: '',
-  latestMatch: null,
   loading: true,
-  matching: false,
   error: '',
   searchQuery: '',
   statusFilter: '',
@@ -75,22 +62,17 @@ export const useApplicationsViewModel = create<ApplicationsViewModel>((set, get)
       loading: true,
       error: '',
       selectedJob: '',
-      selectedCandidate: '',
-      latestMatch: null,
       applications: [],
       searchQuery: '',
       statusFilter: '',
       minimumScore: '',
     })
     try {
-      const [jobs, candidates] = await Promise.all([
-        jobService.testgetJobs(0, 100),
-        candidateService.getCandidates(0, 100),
-      ])
-      set({ jobs, candidates, loading: false })
+      const jobs = await jobService.testgetJobs(0, 100)
+      set({ jobs, loading: false })
     } catch (error) {
       set({
-        error: toFailure(error, 'Unable to load jobs and candidates.').message,
+        error: toFailure(error, 'Unable to load jobs.').message,
         loading: false,
       })
     }
@@ -99,7 +81,6 @@ export const useApplicationsViewModel = create<ApplicationsViewModel>((set, get)
   setSelectedJob: async (jobId) => {
     set({
       selectedJob: jobId,
-      latestMatch: null,
       applications: [],
       error: '',
     })
@@ -118,41 +99,9 @@ export const useApplicationsViewModel = create<ApplicationsViewModel>((set, get)
     }
   },
 
-  setSelectedCandidate: (selectedCandidate) =>
-    set({ selectedCandidate, latestMatch: null }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setStatusFilter: (statusFilter) => set({ statusFilter }),
   setMinimumScore: (minimumScore) => set({ minimumScore }),
-
-  runMatch: async () => {
-    const { selectedJob, selectedCandidate } = get()
-    if (!selectedJob || !selectedCandidate) {
-      set({ error: 'Please select a job and a candidate.' })
-      return
-    }
-
-    set({ matching: true, error: '', latestMatch: null })
-    try {
-      const latestMatch = await applicationService.runMatch(
-        selectedJob,
-        selectedCandidate,
-      )
-      const applications = await applicationService.getJobApplications(
-        selectedJob,
-        { skip: 0, limit: 100 },
-      )
-      if (get().selectedJob === selectedJob) set({ latestMatch, applications })
-    } catch (error) {
-      set({
-        error: toFailure(
-          error,
-          'AI matching failed. Check that the candidate has a successfully processed CV.',
-        ).message,
-      })
-    } finally {
-      set({ matching: false })
-    }
-  },
 
   updateApplicationStatus: async (applicationId, status) => {
     set({ error: '' })

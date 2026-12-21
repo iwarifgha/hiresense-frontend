@@ -1,21 +1,9 @@
 import api from "../core/api/httpClient"
-import type { MatchAnalysis, Application, ApplicationReviewUpdate } from "../models/application_models"
+import type { Application, ApplicationReviewUpdate } from "../models/application_models"
 
  
 
 export const applicationService = {
-  // Run AI matching
-  async runMatch(
-    jobId: string,
-    candidateId: string
-  ): Promise<MatchAnalysis> {
-    const response = await api.post(
-      `/jobs/${jobId}/candidates/${candidateId}/match`
-    )
-
-    return response.data
-  },
-
   // Get applications belonging to a job
   async getJobApplications(
     jobId: string,

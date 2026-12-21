@@ -1,6 +1,11 @@
 import type { ApiResult } from "../core/api/apiResult"
 import api from "../core/api/httpClient"
-import type { JobCreateRequest, JobResponse, UpdateJobRequest } from "../models/job_models"
+import type {
+  JobCreateRequest,
+  JobMatchResponse,
+  JobResponse,
+  UpdateJobRequest,
+} from "../models/job_models"
 
 
 
@@ -28,6 +33,32 @@ export const jobService = {
     const response = await api.get<JobResponse>(`/jobs/${jobId}`)
 
     return { ok_status: true, data: response.data }
+  },
+
+  async getPublicJob(publicLinkToken: string): Promise<JobResponse> {
+    const response = await api.get<JobResponse>(
+      `/jobs/public/${encodeURIComponent(publicLinkToken)}`,
+    )
+    return response.data
+  },
+
+  async applyToPublicJob(
+    publicLinkToken: string,
+    fullName: string,
+    email: string,
+    file: File,
+  ): Promise<JobMatchResponse> {
+    const formData = new FormData()
+    formData.append('full_name', fullName)
+    formData.append('email', email)
+    formData.append('file', file)
+
+    const response = await api.post<JobMatchResponse>(
+      `/jobs/public/${encodeURIComponent(publicLinkToken)}/apply`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    )
+    return response.data
   },
 
   async createJob(data: JobCreateRequest): Promise<ApiResult<JobResponse>> {

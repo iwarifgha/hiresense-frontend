@@ -33,14 +33,3 @@ export interface Application {
 export interface ApplicationReviewUpdate {
   review_status: ReviewStatus
 }
-
-export interface MatchAnalysis {
-  match_score: number
-  matching_skills: string[]
-  missing_requirements: string[]
-  //   experience_analysis: string
-  //   education_analysis: string
-  //   strengths: string[]
-  //   concerns: string[]
-  ai_analysis: Record<string, unknown>
-}

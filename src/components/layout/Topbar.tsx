@@ -4,7 +4,6 @@ import { Bell, ChevronDown } from 'lucide-react'
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Overview',
   '/jobs': 'Jobs',
-  '/candidates': 'Candidates',
   '/applications': 'Applications',
 }
 
