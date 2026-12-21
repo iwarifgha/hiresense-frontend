@@ -31,15 +31,15 @@ function App() {
           <Route
             path="/jobs/public/:publicLinkToken"
             element={<PublicJobOverviewPage />}
-          />       
-            <Route
-              path="/jobs/public/:publicLinkToken/apply"
-              element={<JobApplyPage />}
-            />
-            <Route
-              path="/jobs/public/:publicLinkToken/application-success"
-              element={<JobApplicationSuccessPage />}
-            />      
+          />
+          <Route
+            path="/jobs/public/:publicLinkToken/apply"
+            element={<JobApplyPage />}
+          />
+          <Route
+            path="/jobs/public/:publicLinkToken/application-success"
+            element={<JobApplicationSuccessPage />}
+          />
           {/* Protected recruiter workspace */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
