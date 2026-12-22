@@ -5,31 +5,26 @@ import type {
     JobCreateRequest,
 } from '../../models/job_models'
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useJobViewModel } from '../../view_model/job/job_vm';
+import { useJobStore } from '../../view_model/job/job_vm';
+import { useShallow } from 'zustand/shallow';
+import { useJobForm } from '../../util/hooks/job_form';
+ 
 
-// interface JobFormProps {
-//   job?: JobResponse | null
-//   onSubmit: (data: JobCreateRequest) => Promise<void>
-//   onCancel: () => void
-// }
-
-export default function JobForm() {
+export default function JobFormPage() {
     const location = useLocation();
     const navigate = useNavigate();
     const job = (location.state as { job?: JobResponse } | null)?.job;
+    // actions
+    const {createJob, updateJob } = useJobStore()
+    // state
+    const state = useJobStore(useShallow((state)=>(
+        {
+            viewState: state.viewState,
+            viewMessage: state.viewMessage
+        }
+    )))
 
-    const { state, 
-        setDescription,
-        setSkills,
-        setTitle,
-        setEducation,
-        setExperience,
-        createJob,
-        updateJob,
-    } = useJobViewModel(job)
-
-
-    // undefined when navigated without state (create mode)
+    const {form, setField} = useJobForm(job)
   
 
 
@@ -37,17 +32,17 @@ export default function JobForm() {
         event.preventDefault()
         //    setState((current) => ({...current, viewState: 'busy'}))
         const data: JobCreateRequest = {
-            title: state.title.trim(),
-            description: state.description.trim(),
+            title: form.title.trim(),
+            description: form.description.trim(),
             status: job?.status ?? 'open',
             requirements: {
-                skills: state.skills
+                skills: form.skills
                     .split(',')
                     .map((skill) => skill.trim())
                     .filter(Boolean),
 
-                minimum_experience: Number(state.experience),
-                education: state.education.trim(),
+            minimum_experience: Number(form.experience),
+            education: form.education.trim(),
 
             },
         }
@@ -81,8 +76,8 @@ export default function JobForm() {
                     required
                     minLength={3}
                     maxLength={255}
-                    value={state.title}
-                    onChange={(event) => setTitle(event.target.value)}
+                    value={form.title}
+                    onChange={(event) => setField('title', event.target.value)}
                     placeholder="e.g. Senior Flutter Developer"
                     className={inputClass}
                 />
@@ -97,8 +92,8 @@ export default function JobForm() {
                     required
                     minLength={20}
                     rows={5}
-                    value={state.description}
-                    onChange={(event) => setDescription(event.target.value)}
+                    value={form.description}
+                    onChange={(event) => setField('description', event.target.value)}
                     placeholder="Describe the role and responsibilities..."
                     className={inputClass}
                 />
@@ -110,8 +105,8 @@ export default function JobForm() {
                 </label>
 
                 <input
-                    value={state.skills}
-                    onChange={(event) => setSkills(event.target.value)}
+                    value={form.skills}
+                    onChange={(event) => setField('skills',event.target.value)}
                     placeholder="Flutter, Dart, Firebase, REST APIs"
                     className={inputClass}
                 />
@@ -130,8 +125,8 @@ export default function JobForm() {
                     type="number"
                     min="0"
                     required
-                    value={state.experience}
-                    onChange={(event) => setExperience(event.target.value)}
+                    value={form.experience}
+                    onChange={(event) => setField('experience', event.target.value)}
                     className={inputClass}
                 />
             </div>
@@ -142,8 +137,9 @@ export default function JobForm() {
                 </label>
 
                 <input
-                    value={state.education}
-                    onChange={(event) => setEducation(event.target.value)}
+                    value={form.education}
+                    onChange={(event) => setField('education', 
+                        event.target.value)}
                     placeholder="e.g. Computer Science or related field"
                     className={inputClass}
                 />

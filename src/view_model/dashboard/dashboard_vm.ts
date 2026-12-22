@@ -9,47 +9,44 @@ interface DashboardViewModelState {
     dashboard: DashboardResponse | null
 }
 
-interface DashboardViewModelStore {
-    state: DashboardViewModelState
+interface DashBoardActions{
     getDashboard: () => Promise<void>
 }
 
-export const useDashboardViewModelStore = create<DashboardViewModelStore>((set) => ({
-    state: {
-        viewMessage: '',
-        viewState: 'busy',
-        dashboard: null,
-    },
+// interface DashboardViewModelStore {
+//     state: DashboardViewModelState
+//     getDashboard: () => Promise<void>
+// }
+
+export const useDashboardVmStore = create<DashboardViewModelState & DashBoardActions>((set) => ({
+
+    viewMessage: '',
+    viewState: 'busy',
+    dashboard: null,
 
     getDashboard: async () => {
-        set(({ state }) => ({
-            state: { ...state, viewState: 'busy', viewMessage: '' },
-        }))
+        set({viewState: 'none', viewMessage: ''})
         const result = await dashboardRepository.getData()
 
         if (!result.ok_status) {
-            set({
-                state: {
-                    viewState: 'error',
-                    viewMessage: result.message,
-                    dashboard: null,
-                },
+            set({             
+                viewState: 'error',
+                viewMessage: result.message,
+                dashboard: null,           
             })
             return
         }
 
-        set({
-            state: {
-                viewState: 'done',
-                viewMessage: '',
-                dashboard: result.data,
-            },
+        set({             
+            viewState: 'done',
+            viewMessage: '',
+            dashboard: result.data,            
         })
     },
 }))
 
-export function useDashboardVm() {
-    const state = useDashboardViewModelStore((store) => store.state)
-    const getDashboard = useDashboardViewModelStore((store) => store.getDashboard)
-    return { state, getDashboard }
-}
+// export function useDashboardVm() {
+//     const state = useDashboardViewModelStore((store) => store.state)
+//     const getDashboard = useDashboardViewModelStore((store) => store.getDashboard)
+//     return { state, getDashboard }
+// }

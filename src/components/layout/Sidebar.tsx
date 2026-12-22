@@ -6,7 +6,7 @@ import {
   LogOut,
 } from 'lucide-react'
 
-import { useAuth } from '../../providers/useAuth'
+import { useAuthViewModelStore } from '../../view_model/auth/auth_vm'
 import Logo from '../common/Logo'
 
 const navigation = [
@@ -30,7 +30,7 @@ const navigation = [
 
 
 export default function Sidebar() {
-  const { logout } = useAuth()
+  const logout = useAuthViewModelStore((store) => store.logout)
   const navigate = useNavigate()
 
   function handleLogout() {

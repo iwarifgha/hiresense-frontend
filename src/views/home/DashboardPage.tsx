@@ -7,9 +7,11 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { RecentApplications } from '../../components/layout/RecentApplications'
-import { useDashboardVm } from '../../view_model/dashboard/dashboard_vm'
+// import { useDashboardVm } from '../../view_model/dashboard/dashboard_vm'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../providers/useAuth'
+import { useAuthViewModelStore } from '../../view_model/auth/auth_vm'
+import { useDashboardVmStore } from '../../view_model/dashboard/dashboard_vm'
+import { useShallow } from 'zustand/shallow'
 
 
 const statsConfig = [
@@ -38,9 +40,14 @@ const statsConfig = [
 
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+  const logout = useAuthViewModelStore((store) => store.logout)
 
-  const { state, getDashboard } = useDashboardVm()
+  const { getDashboard } = useDashboardVmStore()
+  const state = useDashboardVmStore(useShallow((state)=>({
+        viewState: state.viewState,
+        viewMessage: state.viewMessage,
+        dashboard: state.dashboard
+  })))
 
   const loading = state.viewState === 'busy'
   const error = state.viewState === 'error'

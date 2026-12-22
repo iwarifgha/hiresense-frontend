@@ -1,19 +1,22 @@
 import { useEffect, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
-import { useAuthViewModel } from '../../view_model/auth/auth_vm'
+import { useAuthViewModelStore } from '../../view_model/auth/auth_vm'
   
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { state, 
-    setFullName, 
-    setEmail, 
-    setPassword, 
-    registerUser, 
-    resetForm,
-  } = useAuthViewModel()
+  const viewState = useAuthViewModelStore((store) => store.viewState)
+  const viewMessage = useAuthViewModelStore((store) => store.viewMessage)
+  const fullName = useAuthViewModelStore((store) => store.fullName)
+  const email = useAuthViewModelStore((store) => store.email)
+  const password = useAuthViewModelStore((store) => store.password)
+  const setFullName = useAuthViewModelStore((store) => store.setFullName)
+  const setEmail = useAuthViewModelStore((store) => store.setEmail)
+  const setPassword = useAuthViewModelStore((store) => store.setPassword)
+  const registerUser = useAuthViewModelStore((store) => store.registerUser)
+  const resetForm = useAuthViewModelStore((store) => store.resetForm)
   
-  const loading = state.viewState === 'busy'
+  const loading = viewState === 'busy'
 
   useEffect(() => {
     resetForm()
@@ -53,7 +56,7 @@ export default function RegisterPage() {
             <input
               type="text"
               required
-              value={state.fullName}
+              value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               placeholder="Your full name"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
@@ -68,7 +71,7 @@ export default function RegisterPage() {
             <input
               type="email"
               required
-              value={state.email}
+              value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
@@ -84,16 +87,16 @@ export default function RegisterPage() {
               type="password"
               required
               minLength={8}
-              value={state.password}
+              value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="At least 8 characters"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
             />
           </div>
 
-          {state.viewState === 'error' && (
+          {viewState === 'error' && (
               <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                {state.viewMessage}
+                {viewMessage}
               </p>
             )}
 

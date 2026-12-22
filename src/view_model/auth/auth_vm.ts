@@ -1,114 +1,86 @@
 import { create } from 'zustand'
 import { authRepository } from '../../repositories/auth_repository'
-import { useAuth } from '../../providers/useAuth'
-import type { AuthContextType } from '../../providers/authContext'
+import { TOKEN } from '../../core/const/config'
 
 interface AuthViewModelState {
   viewState: 'none' | 'busy' | 'done' | 'error'
   viewMessage: string
+  token: string | null
   fullName: string
   email: string
   password: string
 }
 
-interface AuthViewModelStore {
-  state: AuthViewModelState
+interface AuthViewModelActions {
   setFullName: (fullName: string) => void
   setEmail: (email: string) => void
   setPassword: (password: string) => void
   resetForm: () => void
-  loginUser: (login: AuthContextType['login']) => Promise<boolean>
+  loginUser: () => Promise<boolean>
+  logout: () => void
   registerUser: () => Promise<boolean>
 }
 
 const initialState: AuthViewModelState = {
   viewState: 'none',
   viewMessage: '',
+  token: null,
   fullName: '',
   email: '',
   password: '',
 }
 
-export const useAuthViewModelStore = create<AuthViewModelStore>((set, get) => ({
-  state: initialState,
+export const useAuthViewModelStore = create<
+  AuthViewModelState & AuthViewModelActions
+>((set, get) => ({
+  ...initialState,
+  token: typeof window === 'undefined' ? null : localStorage.getItem(TOKEN),
 
-  setFullName: (fullName) =>
-    set(({ state }) => ({ state: { ...state, fullName } })),
-  setEmail: (email) =>
-    set(({ state }) => ({ state: { ...state, email } })),
-  setPassword: (password) =>
-    set(({ state }) => ({ state: { ...state, password } })),
-  resetForm: () => set({ state: initialState }),
+  setFullName: (fullName) => set({ fullName }),
+  setEmail: (email) => set({ email }),
+  setPassword: (password) => set({ password }),
+  resetForm: () => set((state) => ({ ...initialState, token: state.token })),
 
-  loginUser: async (login) => {
-    const { email, password } = get().state
-    set(({ state }) => ({
-      state: { ...state, viewState: 'busy', viewMessage: '' },
-    }))
+  loginUser: async () => {
+    const { email, password } = get()
+    set({ viewState: 'busy', viewMessage: '' })
 
-    const result = await login({ email, password })
+    const result = await authRepository.login({ email, password })
 
     if (!result.ok_status) {
-      set(({ state }) => ({
-        state: { ...state, viewState: 'error', viewMessage: result.message },
-      }))
+      set({ viewState: 'error', viewMessage: result.message })
       return false
     }
 
-    set(({ state }) => ({
-      state: { ...state, viewState: 'done', viewMessage: '' },
-    }))
+    localStorage.setItem(TOKEN, result.data.access_token)
+    set({
+      token: result.data.access_token,
+      viewState: 'done',
+      viewMessage: '',
+    })
     return true
   },
 
   registerUser: async () => {
-    const { state } = get()
-    set(({ state: current }) => ({
-      state: { ...current, viewState: 'busy', viewMessage: '' },
-    }))
+    const { fullName, email, password } = get()
+    set({ viewState: 'busy', viewMessage: '' })
 
     const result = await authRepository.register({
-      full_name: state.fullName,
-      email: state.email,
-      password: state.password,
+      full_name: fullName,
+      email,
+      password,
     })
 
     if (!result.ok_status) {
-      set(({ state: current }) => ({
-        state: {
-          ...current,
-          viewState: 'error',
-          viewMessage: result.message,
-        },
-      }))
+      set({ viewState: 'error', viewMessage: result.message })
       return false
     }
 
-    set(({ state: current }) => ({
-      state: { ...current, viewState: 'done', viewMessage: '' },
-    }))
+    set({ viewState: 'done', viewMessage: '' })
     return true
   },
+  logout: () => {
+    authRepository.logout()
+    set({ token: null })
+  },
 }))
-
-export function useAuthViewModel() {
-  const { login } = useAuth()
-  const state = useAuthViewModelStore((store) => store.state)
-  const setFullName = useAuthViewModelStore((store) => store.setFullName)
-  const setEmail = useAuthViewModelStore((store) => store.setEmail)
-  const setPassword = useAuthViewModelStore((store) => store.setPassword)
-  const submitLogin = useAuthViewModelStore((store) => store.loginUser)
-  const registerUser = useAuthViewModelStore((store) => store.registerUser)
-  const resetForm = useAuthViewModelStore((store) => store.resetForm)
-  const loginUser = () => submitLogin(login)
-
-  return {
-    state,
-    setFullName,
-    setEmail,
-    setPassword,
-    loginUser,
-    registerUser,
-    resetForm,
-  }
-}

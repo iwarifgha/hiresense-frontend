@@ -6,40 +6,34 @@ import {
     XCircle,
     RefreshCw,
 } from 'lucide-react'
-import { useJobViewModel } from '../../view_model/job/job_vm'
+// import { useJobViewModel } from '../../view_model/job/job_vm'
 import { Link, useNavigate } from 'react-router-dom'
 import type { JobResponse } from '../../models/job_models'
+import { useJobStore as useJobVmStore } from '../../view_model/job/job_vm'
+import { useShallow } from 'zustand/shallow'
+import { JobStatusBadge } from '../../components/common/JobstatusBadge'
 
-// import { jobService } from '../services/job.service'
-// import type {
-//   Job,
-//   CreateJobRequest,
-// } from '../types/job'
+ 
 
-// import JobForm from '../features/jobs/JobForm'
 
-function StatusBadge({ status }: { status: string }) {
-    const styles: Record<string, string> = {
-        open: 'bg-green-50 text-green-700',
-        closed: 'bg-slate-100 text-slate-600',
-    }
-
-    return (
-        <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${styles[status] ?? 'bg-slate-100 text-slate-600'
-                }`}
-        >
-            {status}
-        </span>
-    )
-}
 
 export default function JobsPage() {
-    const { state, getJobs, closeJob } = useJobViewModel()
+    // actions
+    const {getJobs, closeJob } = useJobVmStore()
+
+    // state
+    const state = useJobVmStore(useShallow((store) => ({
+        viewState: store.viewState,
+        viewMessage: store.viewMessage,
+        jobs: store.jobs,
+        selectedJob: store.selectedJob,})))
+
     const navigate = useNavigate()
+
     const loading = state.viewState === 'busy';
     const error = state.viewState === 'error'
 
+    // load jobs on mount
     useEffect(() => {
         getJobs()
     }, [getJobs])
@@ -142,7 +136,7 @@ export default function JobsPage() {
                                             {job.title}
                                         </h3>
 
-                                        <StatusBadge status={job.status} />
+                                        <JobStatusBadge status={job.status} />
                                     </div>
 
                                     <p className="mt-2 line-clamp-2 text-sm text-slate-500">

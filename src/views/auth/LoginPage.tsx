@@ -1,13 +1,20 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
-import { useAuthViewModel } from '../../view_model/auth/auth_vm'
+import { useAuthViewModelStore } from '../../view_model/auth/auth_vm'
  
 export default function LoginPage() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const { state, setEmail, setPassword, loginUser, resetForm } = useAuthViewModel()
-  const loading = state.viewState === 'busy'
+  const viewState = useAuthViewModelStore((store) => store.viewState)
+  const viewMessage = useAuthViewModelStore((store) => store.viewMessage)
+  const email = useAuthViewModelStore((store) => store.email)
+  const password = useAuthViewModelStore((store) => store.password)
+  const setEmail = useAuthViewModelStore((store) => store.setEmail)
+  const setPassword = useAuthViewModelStore((store) => store.setPassword)
+  const loginUser = useAuthViewModelStore((store) => store.loginUser)
+  const resetForm = useAuthViewModelStore((store) => store.resetForm)
+  const loading = viewState === 'busy'
 
   useEffect(() => {
     resetForm()
@@ -15,7 +22,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = await loginUser();
+    const result = await loginUser()
     if (result) {
       navigate('/dashboard', { replace: true })
     }
@@ -47,7 +54,7 @@ export default function LoginPage() {
             <input
               type="email"
               required
-              value={state.email}
+              value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
@@ -62,7 +69,7 @@ export default function LoginPage() {
             <input
               type={showPassword ? 'text' : 'password'}
               required
-              value={state.password}
+              value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
               className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
@@ -79,9 +86,9 @@ export default function LoginPage() {
             Show password
           </label>
 
-          {state.viewState === 'error' && (
+          {viewState === 'error' && (
             <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-              {state.viewMessage}
+              {viewMessage}
             </p>
           )}
 

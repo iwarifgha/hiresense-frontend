@@ -5,13 +5,12 @@ import {
   Routes,
 } from 'react-router-dom'
 
-import { AuthProvider } from './providers/Auth'
 import LoginPage from './views/auth/LoginPage'
 import RegisterPage from './views/auth/RegisterPage'
 import DashboardPage from './views/home/DashboardPage'
 import ProtectedRoute from './routers/ProtectedRoute'
-import JobsPage from './views/job/JobPage'
-import JobForm from './views/job/JobFormPage'
+import JobsPage from './views/job/JobListPage'
+import JobFormPage from './views/job/JobFormPage'
 import ApplicationsPage from './views/applications/ApplicationsPage'
 import ApplicationDetailsPage from './views/applications/ApplicationDetailsPage'
 import AppLayout from './views/home/Applayout'
@@ -22,9 +21,8 @@ import JobOverviewPage from './views/job/JobOverviewPage'
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    <BrowserRouter>
+      <Routes>
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -54,7 +52,7 @@ function App() {
               />
               <Route path="/jobs" element={<JobsPage />} />
               <Route path="/jobs/:jobId" element={<JobOverviewPage />} />
-              <Route path="/job_form" element={<JobForm />} />
+              <Route path="/job_form" element={<JobFormPage />} />
               <Route path="/applications" element={<ApplicationsPage />} />
               <Route
                 path="/applications/:applicationId"
@@ -68,9 +66,8 @@ function App() {
             path="*"
             element={<Navigate to="/dashboard" replace />}
           />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+      </Routes>
+    </BrowserRouter>
   )
 }
 

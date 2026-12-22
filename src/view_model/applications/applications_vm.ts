@@ -9,7 +9,7 @@ import { jobService } from '../../services/job_services'
 import { getResumeAccessUrl } from '../../services/resume_service'
 import { toFailure } from '../../util/functions'
 
-interface ApplicationsViewModel {
+interface ApplicationsViewModelState {
   jobs: JobResponse[]
   applications: Application[]
   selectedJob: string
@@ -25,6 +25,9 @@ interface ApplicationsViewModel {
   detailError: string
   updatingStatus: boolean
   statusMessage: string
+}
+
+interface ApplicationsViewModelActions {
   loadOptions: () => Promise<void>
   setSelectedJob: (jobId: string) => Promise<void>
   setSearchQuery: (query: string) => void
@@ -40,7 +43,9 @@ interface ApplicationsViewModel {
   getResumeUrl: (resumeId: string) => Promise<string>
 }
 
-export const useApplicationsViewModel = create<ApplicationsViewModel>((set, get) => ({
+export const useApplicationsViewModel = create<
+  ApplicationsViewModelState & ApplicationsViewModelActions
+>((set, get) => ({
   jobs: [],
   applications: [],
   selectedJob: '',
